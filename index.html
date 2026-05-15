@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DinoCalc 🦕</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #1a3a1a;
+      background-image:
+        radial-gradient(ellipse at 20% 80%, #0d2a0d 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #2d5a1b 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated ferns in background */
+    .fern {
+      position: absolute;
+      font-size: 4rem;
+      opacity: 0.15;
+      animation: sway 4s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+    .fern:nth-child(1) { bottom: -10px; left: 2%;  font-size: 6rem; animation-delay: 0s; }
+    .fern:nth-child(2) { bottom: -10px; left: 8%;  font-size: 5rem; animation-delay: 0.5s; }
+    .fern:nth-child(3) { bottom: -10px; right: 3%; font-size: 7rem; animation-delay: 1s; }
+    .fern:nth-child(4) { bottom: -10px; right: 10%; font-size: 5rem; animation-delay: 1.5s; }
+    .fern:nth-child(5) { top: 5%; left: 5%;  font-size: 3rem; animation-delay: 2s; }
+    .fern:nth-child(6) { top: 10%; right: 5%; font-size: 4rem; animation-delay: 0.8s; }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-5deg); }
+      50%       { transform: rotate(5deg); }
+    }
+
+    /* Dino mascot */
+    .mascot {
+      font-size: 3.5rem;
+      margin-bottom: 8px;
+      animation: bounce 2s ease-in-out infinite;
+      cursor: default;
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%       { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .title {
+      font-family: 'Fredoka One', cursive;
+      color: #a8e063;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 20px rgba(168,224,99,0.3);
+      margin-bottom: 20px;
+    }
+
+    /* Calculator shell */
+    .calc-shell {
+      background: linear-gradient(145deg, #2e7d32, #1b5e20);
+      border-radius: 28px;
+      padding: 6px;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.6),
+        0 0 0 3px #4caf50,
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .calculator {
+      background: linear-gradient(145deg, #1c3a1c, #0f2a0f);
+      border-radius: 24px;
+      padding: 24px;
+      width: 340px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    /* Display */
+    .display {
+      background: #0a1f0a;
+      border-radius: 16px;
+      padding: 16px 20px 12px;
+      margin-bottom: 20px;
+      border: 2px solid #2d5a1b;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.5), 0 0 20px rgba(76,175,80,0.1);
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .display::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, rgba(76,175,80,0.05) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .display .expression {
+      color: #4caf50;
+      font-size: 0.85rem;
+      text-align: right;
+      min-height: 18px;
+      opacity: 0.7;
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .display .result {
+      color: #a8e063;
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.8rem;
+      text-align: right;
+      text-shadow: 0 0 15px rgba(168,224,99,0.5);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: all 0.1s ease;
+    }
+
+    .display .dino-comment {
+      color: #388e3c;
+      font-size: 0.7rem;
+      text-align: left;
+      font-style: italic;
+      min-height: 14px;
+    }
+
+    /* Buttons grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 18px 10px;
+      transition: all 0.12s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 40%;
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px 14px 50% 50%;
+      pointer-events: none;
+    }
+
+    button:active {
+      transform: scale(0.93);
+    }
+
+    /* Number buttons */
+    .btn-num {
+      background: linear-gradient(145deg, #2e5a2e, #1e3d1e);
+      color: #c8e6c9;
+      box-shadow: 0 4px 0 #0f2a0f, 0 6px 12px rgba(0,0,0,0.3);
+      border: 1px solid #3a6b3a;
+    }
+    .btn-num:hover { background: linear-gradient(145deg, #3a703a, #2a4d2a); }
+    .btn-num:active { box-shadow: 0 1px 0 #0f2a0f; transform: translateY(3px) scale(0.96); }
+
+    /* Operator buttons */
+    .btn-op {
+      background: linear-gradient(145deg, #558b2f, #33691e);
+      color: #f1f8e9;
+      box-shadow: 0 4px 0 #1b3a0a, 0 6px 12px rgba(0,0,0,0.3);
+      border: 1px solid #689f38;
+    }
+    .btn-op:hover { background: linear-gradient(145deg, #6aab38, #4a8228); }
+    .btn-op:active { box-shadow: 0 1px 0 #1b3a0a; transform: translateY(3px) scale(0.96); }
+
+    /* Equals */
+    .btn-eq {
+      background: linear-gradient(145deg, #f9a825, #f57f17);
+      color: #fff;
+      box-shadow: 0 4px 0 #8a4a00, 0 6px 12px rgba(245,127,23,0.4);
+      border: 1px solid #fbc02d;
+      font-size: 1.5rem;
+    }
+    .btn-eq:hover { background: linear-gradient(145deg, #ffb300, #ff8f00); }
+    .btn-eq:active { box-shadow: 0 1px 0 #8a4a00; transform: translateY(3px) scale(0.96); }
+
+    /* Clear / special */
+    .btn-clear {
+      background: linear-gradient(145deg, #c62828, #8e0000);
+      color: #ffcdd2;
+      box-shadow: 0 4px 0 #4a0000, 0 6px 12px rgba(0,0,0,0.3);
+      border: 1px solid #e53935;
+    }
+    .btn-clear:hover { background: linear-gradient(145deg, #e53935, #b71c1c); }
+    .btn-clear:active { box-shadow: 0 1px 0 #4a0000; transform: translateY(3px) scale(0.96); }
+
+    .btn-special {
+      background: linear-gradient(145deg, #37474f, #1c313a);
+      color: #b2dfdb;
+      box-shadow: 0 4px 0 #0a1a1f, 0 6px 12px rgba(0,0,0,0.3);
+      border: 1px solid #546e7a;
+    }
+    .btn-special:hover { background: linear-gradient(145deg, #455a64, #263238); }
+    .btn-special:active { box-shadow: 0 1px 0 #0a1a1f; transform: translateY(3px) scale(0.96); }
+
+    /* Wide zero button */
+    .span-2 { grid-column: span 2; }
+
+    /* Roar animation */
+    @keyframes roar {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.3) rotate(-5deg); }
+      60%  { transform: scale(1.2) rotate(5deg); }
+      100% { transform: scale(1); }
+    }
+    .roar { animation: roar 0.4s ease; }
+
+    /* Result pop animation */
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .pop { animation: pop 0.2s ease; }
+
+    .footer {
+      margin-top: 16px;
+      color: #2d5a1b;
+      font-size: 0.75rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="fern">🌿</div>
+  <div class="fern">🌱</div>
+  <div class="fern">🌿</div>
+  <div class="fern">🌱</div>
+  <div class="fern">🍃</div>
+  <div class="fern">🌿</div>
+
+  <div class="mascot" id="mascot">🦖</div>
+  <div class="title">DinoCalc</div>
+
+  <div class="calc-shell">
+    <div class="calculator">
+      <div class="display">
+        <div class="expression" id="expression"></div>
+        <div class="result" id="result">0</div>
+        <div class="dino-comment" id="dinoComment">ready to crunch some numbers! 🦕</div>
+      </div>
+
+      <div class="buttons">
+        <!-- Row 1 -->
+        <button class="btn-clear"    onclick="clearAll()">AC</button>
+        <button class="btn-special"  onclick="toggleSign()">+/-</button>
+        <button class="btn-special"  onclick="percent()">%</button>
+        <button class="btn-op"       onclick="inputOp('/')">÷</button>
+
+        <!-- Row 2 -->
+        <button class="btn-num" onclick="inputNum('7')">7</button>
+        <button class="btn-num" onclick="inputNum('8')">8</button>
+        <button class="btn-num" onclick="inputNum('9')">9</button>
+        <button class="btn-op"  onclick="inputOp('*')">×</button>
+
+        <!-- Row 3 -->
+        <button class="btn-num" onclick="inputNum('4')">4</button>
+        <button class="btn-num" onclick="inputNum('5')">5</button>
+        <button class="btn-num" onclick="inputNum('6')">6</button>
+        <button class="btn-op"  onclick="inputOp('-')">−</button>
+
+        <!-- Row 4 -->
+        <button class="btn-num" onclick="inputNum('1')">1</button>
+        <button class="btn-num" onclick="inputNum('2')">2</button>
+        <button class="btn-num" onclick="inputNum('3')">3</button>
+        <button class="btn-op"  onclick="inputOp('+')">+</button>
+
+        <!-- Row 5 -->
+        <button class="btn-num span-2" onclick="inputNum('0')">0</button>
+        <button class="btn-num" onclick="inputDot()">.</button>
+        <button class="btn-eq"  onclick="calculate()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Powered by prehistoric precision 🦴</div>
+
+  <script>
+    let currentVal = '0';
+    let prevVal = '';
+    let operator = null;
+    let waitingForNext = false;
+    let expression = '';
+
+    const dinoComments = {
+      '+':  ['adding bones together! 🦴', 'RAWR plus! 🦖', 'stacking fossils!'],
+      '-':  ['subtracting prey... 🥩', 'eating away at it! 🦕', 'RAWR minus!'],
+      '*':  ['multiplying like dinos did! 🥚', 'MEGA multiply! 🦖', 'extinction-level math!'],
+      '/':  ['dividing the herd... 🦕', 'splitting fossils! 🦴', 'RAWR divide!'],
+      '=':  ['ROOOAAAR! 🦖', 'prehistoric precision! 🦕', 'even a T-Rex could do that!', 'math survived the asteroid! ☄️', 'RAWR correct! 🦴'],
+      'ac': ['fresh start, like the Cretaceous! 🌿', 'clearing the meteor crater! ☄️', 'new epoch begins! 🦕'],
+      'err':['even dinos make mistakes! 🦖', 'RAWR! that\'s undefined! 🦴', 'not even a meteor could solve that!'],
+    };
+
+    function getComment(type) {
+      const arr = dinoComments[type] || ['RAWR! 🦖'];
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function updateDisplay(comment) {
+      const resultEl = document.getElementById('result');
+      const exprEl   = document.getElementById('expression');
+      const commentEl = document.getElementById('dinoComment');
+
+      resultEl.textContent = formatNumber(currentVal);
+      exprEl.textContent   = expression;
+      if (comment) commentEl.textContent = comment;
+
+      resultEl.classList.remove('pop');
+      void resultEl.offsetWidth;
+      resultEl.classList.add('pop');
+    }
+
+    function formatNumber(val) {
+      if (val === 'Error') return 'Error';
+      const num = parseFloat(val);
+      if (isNaN(num)) return val;
+      if (Math.abs(num) >= 1e12 || (Math.abs(num) < 1e-6 && num !== 0)) {
+        return num.toExponential(4);
+      }
+      const str = parseFloat(num.toPrecision(10)).toString();
+      return str;
+    }
+
+    function roarMascot() {
+      const m = document.getElementById('mascot');
+      m.classList.remove('roar');
+      void m.offsetWidth;
+      m.classList.add('roar');
+    }
+
+    function inputNum(n) {
+      if (waitingForNext) {
+        currentVal = n;
+        waitingForNext = false;
+      } else {
+        currentVal = currentVal === '0' ? n : currentVal + n;
+        if (currentVal.length > 12) return;
+      }
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (waitingForNext) { currentVal = '0.'; waitingForNext = false; }
+      else if (!currentVal.includes('.')) currentVal += '.';
+      updateDisplay();
+    }
+
+    function inputOp(op) {
+      if (operator && !waitingForNext) {
+        calculate(true);
+      }
+      prevVal   = currentVal;
+      operator  = op;
+      waitingForNext = true;
+      const opSymbols = { '+':'+', '-':'−', '*':'×', '/':'÷' };
+      expression = `${formatNumber(prevVal)} ${opSymbols[op]}`;
+      updateDisplay(getComment(op));
+    }
+
+    function calculate(silent) {
+      if (!operator || prevVal === '') return;
+      const a = parseFloat(prevVal);
+      const b = parseFloat(currentVal);
+      let result;
+
+      switch (operator) {
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/':
+          if (b === 0) {
+            currentVal = 'Error';
+            expression = '';
+            operator = null; prevVal = '';
+            updateDisplay(getComment('err'));
+            roarMascot();
+            return;
+          }
+          result = a / b;
+          break;
+      }
+
+      const opSymbols = { '+':'+', '-':'−', '*':'×', '/':'÷' };
+      if (!silent) {
+        expression = `${formatNumber(prevVal)} ${opSymbols[operator]} ${formatNumber(b)} =`;
+        roarMascot();
+      }
+
+      currentVal     = parseFloat(result.toPrecision(12)).toString();
+      operator       = null;
+      prevVal        = '';
+      waitingForNext = true;
+
+      updateDisplay(silent ? undefined : getComment('='));
+    }
+
+    function clearAll() {
+      currentVal = '0';
+      prevVal    = '';
+      operator   = null;
+      waitingForNext = false;
+      expression = '';
+      updateDisplay(getComment('ac'));
+      roarMascot();
+    }
+
+    function toggleSign() {
+      if (currentVal === '0' || currentVal === 'Error') return;
+      currentVal = currentVal.startsWith('-')
+        ? currentVal.slice(1)
+        : '-' + currentVal;
+      updateDisplay();
+    }
+
+    function percent() {
+      const num = parseFloat(currentVal);
+      if (isNaN(num)) return;
+      currentVal = (num / 100).toString();
+      updateDisplay();
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+      else if (e.key === '.') inputDot();
+      else if (e.key === '+') inputOp('+');
+      else if (e.key === '-') inputOp('-');
+      else if (e.key === '*') inputOp('*');
+      else if (e.key === '/') { e.preventDefault(); inputOp('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') {
+        if (currentVal.length > 1) currentVal = currentVal.slice(0, -1);
+        else currentVal = '0';
+        updateDisplay();
+      }
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === '%') percent();
+    });
+  </script>
+</body>
+</html>
